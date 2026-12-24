@@ -68,13 +68,13 @@
         };
 
         temperature = {
-          critical-threshold = 80;
+          critical-threshold = 90;
           format = "{temperatureC}°C {icon}";
           format-icons = [
             ""
             ""
-            " Contrast"
-          ]; # Note: check if you need  icon pasted back explicitly
+            ""
+          ];
         };
 
         backlight = {

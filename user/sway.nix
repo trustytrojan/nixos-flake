@@ -10,6 +10,7 @@ let
   swaylockBin = "${config.programs.swaylock.package}/bin/swaylock";
 in
 {
+  # TODO: Copy wallpaper image to this repo
   home.file.".wallpaper.jpg".source = pkgs.fetchurl {
     url = "https://github.com/trustytrojan/dotfiles/raw/main/.wallpaper.jpg";
     hash = "sha256-kDGeQYErzNYtLH6W3V2U4rwI7YZkhbf8AkICnNWVdIM=";
@@ -79,10 +80,15 @@ in
       };
 
       # Display Configuration
+      # TODO: Figure out how to make this hardware-specific.
+      # Maybe separate Home Manager configurations (aka not a NixOS module) can do this.
       output = {
         "*" = {
           bg = "~/.wallpaper.jpg fill";
-          scale = "1.75";
+          scale = "1.5";
+          # Unfortunately the i915 driver doesn't support async page flips, so this cannot be universally enabled.
+          # See the TODO above.
+          #allow_tearing = "yes";
         };
       };
 
@@ -90,15 +96,11 @@ in
       window.commands = [
         {
           command = "allow_tearing yes";
-          criteria = {
-            title = ".*(osu|Better than Adventure|Cleanroom).*";
-          };
+          criteria.title = ".*(osu!|Better than Adventure|Cleanroom|Minecraft).*";
         }
         {
           command = "inhibit_idle fullscreen";
-          criteria = {
-            class = ".*";
-          };
+          criteria.title = ".*";
         }
       ];
 

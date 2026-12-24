@@ -20,6 +20,10 @@
     username = "t";
     homeDirectory = "/home/t";
     stateVersion = "26.11";
+
+    sessionVariables = {
+      SDL_VIDEODRIVER = "wayland,x11";
+    };
   };
 
   # Enable user-font discovery

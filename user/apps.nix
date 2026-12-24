@@ -1,6 +1,8 @@
 { config, pkgs, ... }:
 
 {
+  # TODO: Figure out how to make these programs "opt-in"
+
   home.packages = with pkgs; [
     fastfetch
     dex
@@ -9,16 +11,14 @@
     slurp
     wl-clipboard
     pavucontrol
-    nvtopPackages.msm # should make this the full variant when I test this flake on other systems
+    nvtop
     xdg-utils
     jq
     nemo
     nemo-fileroller
     p7zip
     dua
-    # This takes way too much effort to build, and is not required for a working system.
-    # TODO: Put it into an overlay module that our NixOS configuration can optionally add.
-    #osu-lazer # TODO: Make this conditionally osu-lazer-bin on x64
+    osu-lazer-bin
   ];
 
   programs.thunderbird = {
@@ -50,7 +50,7 @@
   };
 
   programs.prismlauncher = {
-    enable = true;
+    enable = false;
     package =
       with pkgs;
       (prismlauncher.override {
@@ -74,7 +74,7 @@
   };
 
   programs.yt-dlp = {
-    enable = true;
+    enable = false;
     settings = {
       embed-thumbnail = true;
       embed-metadata = true;
@@ -105,13 +105,14 @@
   };
 
   programs.vesktop = {
-    enable = true;
+    enable = false;
     settings = {
       hardwareVideoAcceleration = true;
     };
   };
 
   # The easiest way to add command line flags to an Electron app: ~/.config/<app_name>-flags.conf
+  # TODO: I have no idea if this is actually doing anything
   xdg.configFile."vesktop-flags.conf" = {
     text = ''
       password-store=gnome-libsecret
@@ -120,7 +121,7 @@
 
   programs.librewolf = {
     enable = true;
-    # raw 'settings' object doesn't work. have to wrap inside a profile.
+    # Raw 'settings' object doesn't work. Have to wrap inside a profile.
     profiles.default = {
       settings = {
         "privacy.resistFingerprinting" = false;
@@ -137,9 +138,7 @@
   programs.foot = {
     enable = true;
     settings = {
-      main = {
-        font = "Iosevka:size=12";
-      };
+      main.font = "Iosevka:size=12";
 
       colors-dark = {
         alpha = 0.25;

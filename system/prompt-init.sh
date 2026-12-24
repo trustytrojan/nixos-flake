@@ -3,9 +3,9 @@ set_ps1() {
 	local RESET='\[\e[0m\]' CYAN RED WHITE BLUE
 	bold() { printf -v "$1" '\[\e[1;%sm\]' "$2"; }
 	bold CYAN 36
-    bold RED 31
-    bold WHITE 37
-    bold BLUE 34
+	bold RED 31
+	bold WHITE 37
+	bold BLUE 34
 	unset bold
 
 	# Red username and `#` are reserved for root

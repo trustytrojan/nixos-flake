@@ -7,5 +7,6 @@
     noto-fonts
     noto-fonts-color-emoji
     noto-fonts-cjk-sans-static
+    nerd-fonts.symbols-only
   ];
 }

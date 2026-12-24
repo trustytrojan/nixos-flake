@@ -4,23 +4,9 @@
   ...
 }:
 
-# TODO: Make this system configuration hardware-agnostic, if possible.
+# TODO: Make this file as hardware-agnostic as possible.
 {
-  boot = {
-    # TODO: This might be hardware-specific to the Yoga Slim 7x.
-    # If and when you use NixOS on an x86_64 PC, you might want GRUB instead.
-    loader.systemd-boot = {
-      enable = true;
-
-      # The default EFI partition created by Windows is really small.
-      # When this was set to 2, sometimes rebuilds failed because the ESP ran out of space.
-      # Resizing the ESP means potentially reinstalling Windows on ARM, which sounds like a nightmare.
-      # Just deal with 1 for now. You're used to the Arch lifestyle anyway.
-      configurationLimit = 1;
-    };
-
-    initrd.systemd.enable = true;
-  };
+  # Note: Bootloader and filesystem configuration is now hardware-specific.
 
   hardware = {
     # Mainly for osu-lazer's built-in OTD to function properly
@@ -41,30 +27,21 @@
         "flakes"
       ];
 
+      # The default of 16 is a bit much.
+      max-substitution-jobs = 8;
+
       # Some "build jobs" are actually curl downloads...
       # Same problem as max-substition-jobs being too high.
       max-jobs = 8;
-
-      # The default of 16 is a bit much.
-      max-substitution-jobs = 8;
     };
   };
 
-  # This also might have to go to yoga-slim-7x output
-  # Enable some SysRq keys (80 = sync + process kill)
-  # See: https://docs.kernel.org/admin-guide/sysrq.html
-  boot.kernel.sysctl."kernel.sysrq" = 80;
-
-  # In case you're confused: users.<group>.<user>
   users.users.t = {
     isNormalUser = true;
-    # Default password, should be changed using `passwd` after first login.
-    password = "nixos";
     extraGroups = [
       "wheel"
       "networkmanager"
       "corectrl"
-      "video"
     ];
   };
 
@@ -72,16 +49,8 @@
     polkit.enable = true;
     rtkit.enable = true;
 
-    # Might want this true on systems with fingerprint scanners.
-    sudo.wheelNeedsPassword = false;
-
-    # This is specific to systems with my Sway setup, but doesn't hurt to keep here.
     pam.services = {
-      swaylock = {
-        text = ''
-          auth include login
-        '';
-      };
+      swaylock.text = "auth include login";
 
       # On user login, unlock GNOME Keyring with the same password used to login.
       # This will create a keyring called "Login" which is different from "Default Keyring".
@@ -98,10 +67,7 @@
     ntfs3g
   ];
 
-  networking.networkmanager = {
-    enable = true;
-    plugins = lib.mkForce [ ];
-  };
+  networking.networkmanager.enable = true;
 
   services.pipewire = {
     enable = true;
@@ -109,12 +75,6 @@
     alsa.support32Bit = true;
     pulse.enable = true;
     jack.enable = true;
-  };
-
-  # We're on ARM now, might as well! Only adds 12MB to the install.
-  virtualisation.waydroid = {
-    enable = true;
-    package = pkgs.waydroid-nftables;
   };
 
   programs = {
@@ -128,16 +88,14 @@
     corectrl.enable = true;
 
     bash = {
-      # 1. Essential Aliases
       shellAliases = {
         ls = "ls --color=auto";
         ll = "ls -lh";
         la = "ll -a";
         ip = "ip -c";
-        du = "du -had1";
+        du = "du -xhad1";
       };
 
-      # 2. Custom PS1 Prompt Logic
       promptInit = builtins.readFile ./prompt-init.sh;
     };
 
@@ -153,7 +111,6 @@
       };
     };
 
-    # This is great for isolating development environments
     direnv = {
       enable = true;
       nix-direnv.enable = true;

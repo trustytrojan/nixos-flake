@@ -39,6 +39,7 @@ in
     };
   };
 
+  # TODO: This isn't a service
   programs.swaylock = {
     enable = true;
     package = pkgs.swaylock-effects;
