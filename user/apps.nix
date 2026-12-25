@@ -121,12 +121,16 @@
 
   programs.librewolf = {
     enable = true;
-    # Raw 'settings' object doesn't work. Have to wrap inside a profile.
+    # The raw 'settings' object doesn't work. You have to wrap it inside a profile.
     profiles.default = {
+      # This gets thrown in `user.js`, which runs **after** `prefs.js`.
+      # `prefs.js` contains and is in sync with everything shown in `about:config`.
       settings = {
         "privacy.resistFingerprinting" = false;
         "identity.fxaccounts.enabled" = true;
         "media.autoplay.blocking_policy" = 2;
+        # Consider uncommenting to save the layout set in the "Customize Toolbar..." menu
+        # "browser.uiCustomization.state" = builtins.readFile ../firefox-prefs-browser.uiCustomization.state.json;
       };
     };
   };
