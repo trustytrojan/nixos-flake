@@ -20,7 +20,7 @@ in
     enable = true;
     package = pkgs.swayfx;
 
-    # On Yoga Slim 7x, this errors when in reality it works just fine.
+    # Necessary because the Nix sandbox fails to run Sway with some of our options
     checkConfig = false;
 
     config = {
@@ -32,19 +32,30 @@ in
         { command = "true"; }
       ];
 
-      # Fonts
       fonts = {
         names = [ "Iosevka" ];
         size = 10.0;
       };
 
-      # Gaps & Borders
       gaps = {
         inner = 10;
         outer = 0;
       };
-      window.border = 2;
-      window.titlebar = false;
+
+      window = {
+        border = 2;
+        titlebar = false;
+        commands = [
+          {
+            criteria.title = ".*(osu!|Better than Adventure|Cleanroom|Minecraft).*";
+            command = "allow_tearing yes";
+          }
+          {
+            criteria.title = ".*";
+            command = "inhibit_idle fullscreen";
+          }
+        ];
+      };
 
       # Custom Colors
       colors = {
@@ -79,45 +90,22 @@ in
         };
       };
 
-      # Display Configuration
-      # TODO: Figure out how to make this hardware-specific.
-      # Maybe separate Home Manager configurations (aka not a NixOS module) can do this.
-      output = {
-        "*" = {
-          bg = "~/.wallpaper.jpg fill";
-          scale = "1.5";
-          # Unfortunately the i915 driver doesn't support async page flips, so this cannot be universally enabled.
-          # See the TODO above.
-          #allow_tearing = "yes";
-        };
-      };
+      # Set wallpaper on all outputs.
+      # Other output settings are device-specific and will be done in device-specific HM modules.
+      output."*".bg = "~/.wallpaper.jpg fill";
 
-      # Window Rules
-      window.commands = [
-        {
-          command = "allow_tearing yes";
-          criteria.title = ".*(osu!|Better than Adventure|Cleanroom|Minecraft).*";
-        }
-        {
-          command = "inhibit_idle fullscreen";
-          criteria.title = ".*";
-        }
-      ];
-
-      # Startup Applications
       startup = [
+        # TODO: There is probably a cleaner way to do startup applications on NixOS/HM
         { command = "${pkgs.dex}/bin/dex -a"; }
-        # Add this line to force focus to Workspace 1 on launch
         # idk why but sway starts in workspace 10 by default. do this to start in workspace 1
         { command = "swaymsg workspace number 1"; }
       ];
 
-      # Keybindings
       keybindings =
         let
           mod = "Mod4";
         in
-        lib.mkOptionDefault {
+        lib.mkOptionDefault { # `lib.mkOptionDefault` is necessary here for some reason
           # General
           "${mod}+l" = "exec ${swaylockBin}";
           "${mod}+Return" = "exec ${pkgs.foot}/bin/foot";
@@ -128,16 +116,16 @@ in
             "exec swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit sway? This will end your Wayland session.' -B 'Yes, exit sway' 'swaymsg exit'";
 
           # Hardware Keys
-          "XF86AudioRaiseVolume" = "exec wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+";
-          "XF86AudioLowerVolume" = "exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-";
-          "XF86AudioMute" = "exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle";
-          "XF86AudioMicMute" = "exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle";
-          "XF86MonBrightnessUp" = "exec brightnessctl s +5%";
-          "XF86MonBrightnessDown" = "exec brightnessctl s 5%-";
-          "XF86ScreenSaver" = "exec ${swaylockBin}";
+          XF86AudioRaiseVolume = "exec wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+";
+          XF86AudioLowerVolume = "exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-";
+          XF86AudioMute = "exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle";
+          XF86AudioMicMute = "exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle";
+          XF86MonBrightnessUp = "exec brightnessctl s +5%";
+          XF86MonBrightnessDown = "exec brightnessctl s 5%-";
+          XF86ScreenSaver = "exec ${swaylockBin}";
 
           # Screenshots & Recording
-          "Print" = "exec [ ! \$(pidof slurp) ] && grim -g \"\$(slurp)\" - | wl-copy";
+          Print = "exec [ ! \$(pidof slurp) ] && grim -g \"\$(slurp)\" - | wl-copy";
           "Ctrl+Print" = "exec [ ! \$(pidof slurp) ] && grim -g \"\$(slurp)\"";
           "Shift+Print" = "exec [ ! \$(pidof slurp) ] && grim - | wl-copy";
           "Ctrl+Shift+Print" = "exec [ ! \$(pidof slurp) ] && grim";
@@ -195,15 +183,13 @@ in
         };
 
       # Resize Mode Keybindings
-      modes = {
-        resize = {
-          Left = "resize shrink width 10px";
-          Right = "resize grow width 10px";
-          Down = "resize grow height 10px";
-          Up = "resize shrink height 10px";
-          Return = "mode default";
-          Escape = "mode default";
-        };
+      modes.resize = {
+        Left = "resize shrink width 10px";
+        Right = "resize grow width 10px";
+        Down = "resize grow height 10px";
+        Up = "resize shrink height 10px";
+        Return = "mode default";
+        Escape = "mode default";
       };
     };
 

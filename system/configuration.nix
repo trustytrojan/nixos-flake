@@ -17,8 +17,6 @@
     bluetooth.enable = true;
   };
 
-  nixpkgs.config.allowUnfree = true;
-
   nix = {
     channel.enable = false;
     settings = {
