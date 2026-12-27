@@ -95,7 +95,7 @@
     };
   };
 
-  # TODO: If you're maining NixOS, might as well put your Vesktop theme CSS files in this repo.
+  # TODO: Move Vesktop theme CSS files to this repo
   xdg.configFile."vesktop/themes/tt-cv.css" = {
     source = pkgs.fetchurl {
       url = "https://github.com/trustytrojan/dotfiles/raw/refs/heads/main/.config/vesktop/themes/tt-cv.css";
@@ -105,9 +105,11 @@
   };
 
   programs.vesktop = {
-    enable = false;
+    enable = true;
     settings = {
+      hardwareAcceleration = true;
       hardwareVideoAcceleration = true;
+      hardwareVideoEncoding = true;
     };
   };
 
@@ -137,6 +139,9 @@
 
   programs.mpv = {
     enable = true;
+    config = {
+      hwdec = "auto-safe";
+    };
   };
 
   programs.foot = {
